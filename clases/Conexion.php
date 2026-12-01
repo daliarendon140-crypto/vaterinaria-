@@ -1,4 +1,9 @@
 <?php 
+/*
+ * CONEXIÓN A LA BASE DE DATOS
+ * Es el ÚNICO archivo donde se escriben los datos de la base.
+ * Al subir al hosting, cambia solo estas 4 líneas: host, bd, user y password.
+ */
 class Conexion{
 	private $host = "localhost";
 	private $bd = "veterinaria";

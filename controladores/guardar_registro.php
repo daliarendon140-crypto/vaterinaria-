@@ -3,14 +3,10 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-$servidor = "localhost";
-$usuario_db = "root";
-$password_db = "";
-$dbname = "veterinaria";
+require_once __DIR__ . '/../clases/Conexion.php';
 
 try {
-    $conexion = new PDO("mysql:host=$servidor;dbname=$dbname;charset=utf8", $usuario_db, $password_db);
-    $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $conexion = (new Conexion())->conectar();
 
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $nombre = trim($_POST['nombre']);
@@ -45,7 +41,7 @@ try {
             }
         }
     }
-} catch (PDOException $e) {
+} catch (RuntimeException $e) {
     echo "Error de conexión o SQL: " . $e->getMessage();
 }
 ?>

@@ -6,6 +6,7 @@ if (!isset($_SESSION['id_empleado'])) {
     exit();
 }
 
+require_once __DIR__ . '/clases/Conexion.php';
 include('menu.php');
 
 $mensaje = "";
@@ -20,8 +21,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $admin_pass = $_POST['admin_pass'] ?? '';
 
     try {
-        $conexion = new PDO('mysql:host=localhost;dbname=veterinaria;charset=utf8', 'root', '');
-        $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $conexion = (new Conexion())->conectar();
 
         $stmt = $conexion->prepare("SELECT * FROM empleado WHERE usuario = ? AND puesto = 'administrador'");
         $stmt->execute([$admin_user]);
@@ -37,7 +37,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         } else {
             $mensaje = "Error: Las credenciales del Administrador General son incorrectas.";
         }
-    } catch (PDOException $e) {
+    } catch (RuntimeException $e) {
         $mensaje = "Error de conexión: " . $e->getMessage();
     }
 }

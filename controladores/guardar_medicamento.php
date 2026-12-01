@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/../clases/Conexion.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $nombre = trim($_POST['nombre'] ?? '');
@@ -24,15 +25,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     try {
-        $conexion = new PDO('mysql:host=localhost;dbname=veterinaria;charset=utf8', 'root', '');
-        $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $conexion = (new Conexion())->conectar();
 
         $stmt = $conexion->prepare("INSERT INTO medicamentos (nombre, descripcion, precio, imagen) VALUES (?, ?, ?, ?)");
         $stmt->execute([$nombre, $descripcion, $precio, $nombreImagen]);
 
         header('Location: ../catalogo_medicamentos.php');
         exit();
-    } catch (PDOException $e) {
+    } catch (RuntimeException $e) {
         echo "Error al guardar: " . $e->getMessage();
     }
 }

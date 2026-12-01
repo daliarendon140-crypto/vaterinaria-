@@ -3,6 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+require_once __DIR__ . '/clases/Conexion.php';
 include('menu.php');
 
 $datos = [];
@@ -14,8 +15,7 @@ $tipoAlerta = "info";
 $idSeleccionado = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 try {
-    $conexion = new PDO('mysql:host=localhost;dbname=veterinaria;charset=utf8', 'root', '');
-    $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $conexion = (new Conexion())->conectar();
 
     $estructura = $conexion->query("SHOW COLUMNS FROM medicamentos")->fetchAll(PDO::FETCH_ASSOC);
     $columnasDisponibles = [];
@@ -92,7 +92,7 @@ try {
         $medicamentoEditar = $datos[0];
         $idSeleccionado = (int)($medicamentoEditar[$columnaId] ?? 0);
     }
-} catch (PDOException $e) {
+} catch (RuntimeException $e) {
     $mensaje = "Error de base de datos: " . $e->getMessage();
     $tipoAlerta = "danger";
 }

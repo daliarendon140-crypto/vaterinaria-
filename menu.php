@@ -3,6 +3,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+require_once __DIR__ . '/clases/Conexion.php';
+
 $esEmpleado = false;
 $esAdmin = false;
 
@@ -16,8 +18,7 @@ $esUsuarioNormal = !empty($_SESSION['id_usuario'])
 
 if (!$esUsuarioNormal && !empty($_SESSION['id_empleado'])) {
     try {
-        $conexionMenu = new PDO('mysql:host=localhost;dbname=veterinaria;charset=utf8', 'root', '');
-        $conexionMenu->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $conexionMenu = (new Conexion())->conectar();
 
         $stmtMenu = $conexionMenu->prepare("SELECT * FROM empleado WHERE id_empleado = ?");
         $stmtMenu->execute([$_SESSION['id_empleado']]);
@@ -42,7 +43,7 @@ if (!$esUsuarioNormal && !empty($_SESSION['id_empleado'])) {
                 $esAdmin = true;
             }
         }
-    } catch (PDOException $e) {
+    } catch (RuntimeException $e) {
         $esEmpleado = false;
         $esAdmin = false;
     }

@@ -6,14 +6,14 @@ if (!isset($_SESSION['id_empleado'])) {
     exit();
 }
 
+require_once __DIR__ . '/clases/Conexion.php';
 include('menu.php');
 
 $mensaje = "";
 $empleados = [];
 
 try {
-    $conexion = new PDO('mysql:host=localhost;dbname=veterinaria;charset=utf8', 'root', '');
-    $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $conexion = (new Conexion())->conectar();
 
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $id_eliminar = (int)($_POST['id_eliminar'] ?? 0);
@@ -44,7 +44,7 @@ try {
 
     $consultaEmpleados = $conexion->query("SELECT id_empleado, nombre, usuario, estatus FROM empleado WHERE estatus = 1 AND COALESCE(puesto, '') != 'administrador' ORDER BY id_empleado DESC");
     $empleados = $consultaEmpleados->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
+} catch (RuntimeException $e) {
     $mensaje = "Error de conexión: " . $e->getMessage();
 }
 

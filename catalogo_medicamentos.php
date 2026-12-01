@@ -3,14 +3,14 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+require_once __DIR__ . '/clases/Conexion.php';
 include('menu.php');
 
 $datos = [];
 $columnaId = "id";
 
 try {
-    $conexion = new PDO('mysql:host=localhost;dbname=veterinaria;charset=utf8', 'root', '');
-    $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $conexion = (new Conexion())->conectar();
 
     $estructura = $conexion->query("SHOW COLUMNS FROM medicamentos")->fetchAll(PDO::FETCH_ASSOC);
     if (!empty($estructura)) {
@@ -25,7 +25,7 @@ try {
 
     $consulta = $conexion->query("SELECT * FROM medicamentos");
     $datos = $consulta->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
+} catch (RuntimeException $e) {
     echo "<div class='container mt-4'><div class='alert alert-danger'>Error: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</div></div>";
 }
 ?>

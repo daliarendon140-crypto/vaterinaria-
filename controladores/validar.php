@@ -4,14 +4,10 @@ session_start();
 $usuario = $_POST['usuario'];
 $contrasena = $_POST['contrasena'];
 
-$servidor = "localhost";
-$usuario_db = "root";
-$password_db = "";
-$dbname = "veterinaria";
+require_once __DIR__ . '/../clases/Conexion.php';
 
 try {
-    $conexion = new PDO("mysql:host=$servidor;dbname=$dbname;charset=utf8", $usuario_db, $password_db);
-    $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $conexion = (new Conexion())->conectar();
 
     $sql = "SELECT id_usuario, nombre, nombre_completo, telefono, contrasena FROM usuario WHERE nombre = :usuario LIMIT 1";
     $stmt = $conexion->prepare($sql);
@@ -27,7 +23,7 @@ try {
         header('location: ../index.php');
         exit();
     }
-} catch (PDOException $e) {
+} catch (RuntimeException $e) {
 }
 
 include('../clases/Empleado.php'); 

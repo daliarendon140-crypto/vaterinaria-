@@ -9,22 +9,11 @@ if (!isset($_SESSION['id_usuario']) && !isset($_SESSION['id_empleado'])) {
     exit();
 }
 
-$servidor = "localhost";
-$usuario_db = "root";
-$password_db = "";
-$dbname = "veterinaria";
+require_once __DIR__ . '/../clases/Conexion.php';
 
 try {
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
-        $conexion = new PDO(
-            "mysql:host=$servidor;dbname=$dbname;charset=utf8",
-            $usuario_db,
-            $password_db,
-            [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_PERSISTENT => false
-            ]
-        );
+        $conexion = (new Conexion())->conectar();
 
         $id_usuario = isset($_SESSION['id_usuario']) ? $_SESSION['id_usuario'] : null;
         $nombre_mascota = trim($_POST['nombre_mascota']);
@@ -53,7 +42,7 @@ try {
             exit();
         }
     }
-} catch (PDOException $e) {
+} catch (RuntimeException $e) {
     echo "Error de conexión o SQL: " . $e->getMessage();
 }
 ?>
